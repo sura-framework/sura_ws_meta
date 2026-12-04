@@ -18,7 +18,7 @@ independent packages that can be reused, replaced, or extended depending on the
 vehicle.
 
 At the moment, the hardware layer is designed around the
-[`sura_hardware_interface`](https://github.com/inesperez03/sura_hardware_interface)
+[`sura_hardware_interface`](https://github.com/sura-framework/sura_hardware_interface)
 package, working with a [Raspberry Pi](https://www.raspberrypi.com/) and the
 Blue Robotics
 [Navigator Flight Controller](https://bluerobotics.com/store/comm-control-power/elec-packages/navigator/).
@@ -31,6 +31,8 @@ This work has been developed at
 Underwater Technologies at Universitat Jaume I.
 
 ## Architecture 🧭
+
+For a detailed overview, see the [SURA architecture documentation](https://sura-framework.readthedocs.io/en/latest/).
 
 The workspace is organized into several layers:
 
