@@ -193,6 +193,10 @@ Then launch one simulation. Use only one of these commands:
    :alt: Girona500 Stonefish simulation
    :width: 420px
 
+.. image:: _static/girona_two_arms.png
+   :alt: Girona500 Stonefish simulation with two manipulator arms
+   :width: 420px
+
 Terminal 2: Launch SURA
 -----------------------
 
