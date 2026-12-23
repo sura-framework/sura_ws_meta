@@ -63,3 +63,13 @@ repositories:
     type: git
     url: https://github.com/sura-framework/sura_actions.git
     version: main
+
+  sura_safety:
+    type: git
+    url: https://github.com/sura-framework/sura_safety.git
+    version: main
+
+  sura_bt:
+    type: git
+    url: https://github.com/sura-framework/sura_bt.git
+    version: main
