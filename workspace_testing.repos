@@ -88,5 +88,5 @@ repositories:
 
   blueboat_description:
     type: git
-    url: https://github.com/Mariolopez31/blueboat_description.git
+    url: https://github.com/sura-framework/blueboat_description.git
     version: testing
