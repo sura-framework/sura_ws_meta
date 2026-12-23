@@ -179,6 +179,22 @@ as written in [`colcon_defaults.yaml`](colcon_defaults.yaml). Outside the contai
 export COLCON_DEFAULTS_FILE=$PWD/colcon_defaults.yaml
 ```
 
+## Test And Measure 🧪
+
+This is the `testing` branch. It is the same code as `code-cleaning`, plus the tests and the
+measurement tools:
+
+```bash
+mkdir -p src
+vcs import src < workspace_testing.repos
+colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+colcon test --packages-select sura_bt sura_controllers sura_hardware_interface sura_safety
+colcon test-result --verbose
+```
+
+Compile the tests on a computer, not on the robot. To measure SURA on the Raspberry Pi 4, follow
+[`tools/measure`](tools/measure/README.md).
+
 ## Extending SURA 🚀
 
 The architecture is prepared to grow with new hardware and mission needs.
