@@ -177,3 +177,19 @@ ROS 2 packages or as extensions of the existing packages.
 
 When the repositories reach a known good state, regenerate or edit
 `workspace.repos` and commit the change in this repository.
+
+## Citation 📖
+
+If you use SURA in your research, please cite:
+
+```bibtex
+@misc{lopezbarajas2026suramodularreconfigurablearchitecture,
+  title={SURA: A Modular and Reconfigurable Architecture for Heterogeneous Surface and Underwater Robotic Systems},
+  author={Salvador Lopez-Barajas and Ines Perez-Edo and Mario Lopez-Honrubia and Raul Marin Prades and Pedro J. Sanz},
+  year={2026},
+  eprint={2612.11216},
+  archivePrefix={arXiv},
+  primaryClass={cs.RO},
+  url={https://arxiv.org/abs/2612.11216},
+}
+```
