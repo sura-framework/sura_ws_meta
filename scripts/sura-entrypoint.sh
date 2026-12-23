@@ -19,7 +19,5 @@ if [ -f /sura_ws_meta/install/setup.bash ]; then
   source /sura_ws_meta/install/setup.bash
 fi
 
-# Change this command to the real launch file of your architecture.
-exec ros2 launch sura_bringup blueboat.launch.py \
-  robot_name:="${SURA_ROBOT_NAME}" \
-  namespace:="${SURA_ROBOT_NAMESPACE}"
+exec ros2 launch sura_bringup sura_bringup.launch.py \
+  robot_namespace:="${SURA_ROBOT_NAMESPACE}"

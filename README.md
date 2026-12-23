@@ -75,6 +75,8 @@ only stores the manifest required to recreate a known workspace composition.
   state adapter between the vehicle state and the controller stack.
 - [`sura_teleop`](https://github.com/slopezba/sura_teleop): teleoperation
   package for manual control and operator interaction.
+- [`sura_aruco_localization`](https://github.com/sura-framework/sura_aruco_localization): robot
+  localization with ArUco markers, for any marker map.
 - [`sura_diagnostics`](https://github.com/slopezba/sura_diagnostics):
   diagnostics and observability tools for monitoring the running system.
 - [`sura_msgs`](https://github.com/inesperez03/sura_msgs): shared ROS 2 message
@@ -148,6 +150,10 @@ simulation support for both the BlueBoat and the BlueROV2.
 
 - [`workspace.repos`](workspace.repos): exact repository manifest for recreating
   the SURA workspace with `vcstool`.
+- [`workspace_code_cleaning.repos`](workspace_code_cleaning.repos): the same packages in their
+  `code-cleaning` branch, with the robot descriptions.
+- [`workspace_testing.repos`](workspace_testing.repos): the `testing` branches, with the tests and
+  the measurement tools.
 
 ## Recreate The Workspace 🔁
 
@@ -164,6 +170,13 @@ Always build from the workspace root:
 
 ```bash
 colcon build
+```
+
+Inside the SURA container this builds in Release, without tests and with two packages at a time,
+as written in [`colcon_defaults.yaml`](colcon_defaults.yaml). Outside the container, set it first:
+
+```bash
+export COLCON_DEFAULTS_FILE=$PWD/colcon_defaults.yaml
 ```
 
 ## Extending SURA 🚀

@@ -1,0 +1,8 @@
+# Used by "colcon build" when COLCON_DEFAULTS_FILE points to this file. The SURA container sets it.
+# Two packages at a time and no tests, so that a Raspberry Pi 4 does not run out of memory.
+build:
+  executor: parallel
+  parallel-workers: 2
+  cmake-args:
+    - -DCMAKE_BUILD_TYPE=Release
+    - -DBUILD_TESTING=OFF
