@@ -109,6 +109,18 @@ On the first run, the command asks for:
 - `ROS_DOMAIN_ID`.
 - DDS middleware: `CycloneDDS` or `FastDDS`.
 
+To use another workspace, give its path. It must have a `src/` folder:
+
+```bash
+sura start --ws ~/another_ws
+```
+
+`SURA_WS=~/another_ws sura start` does the same. `sura start` uses `--ws`, then
+`SURA_WS`, then the last workspace chosen and, if there is none, the folder
+where SURA was installed. `stop`, `restart`, `shell`, `config`, `status` and
+`logs` use the workspace that was started, and `sura doctor` shows it. Only one
+workspace runs at a time: starting another one replaces the container.
+
 The container is started with the workspace mounted at `/sura_ws_meta`, access to
 the robot devices, host networking, and host IPC. It does not launch any ROS 2
 package automatically.
@@ -152,6 +164,8 @@ simulation support for both the BlueBoat and the BlueROV2.
   the SURA workspace with `vcstool`.
 - [`workspace_code_cleaning.repos`](workspace_code_cleaning.repos): the same packages in their
   `code-cleaning` branch, with the robot descriptions.
+- [`workspace_segunda_etapa.repos`](workspace_segunda_etapa.repos): the same packages in their
+  `segunda-etapa` branch.
 - [`workspace_testing.repos`](workspace_testing.repos): the `testing` branches, with the tests and
   the measurement tools.
 

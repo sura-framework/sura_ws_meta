@@ -1,0 +1,91 @@
+# SURA with the second stage on top of the cleanup (branch segunda-etapa of each repository).
+repositories:
+  sura_controllers:
+    type: git
+    url: https://github.com/sura-framework/sura_controllers.git
+    version: segunda-etapa
+
+  sura_bringup:
+    type: git
+    url: https://github.com/sura-framework/sura_bringup.git
+    version: segunda-etapa
+
+  sura_cameras:
+    type: git
+    url: https://github.com/sura-framework/sura_cameras.git
+    version: segunda-etapa
+
+  sura_diagnostics:
+    type: git
+    url: https://github.com/sura-framework/sura_diagnostics.git
+    version: segunda-etapa
+
+  sura_hardware_interface:
+    type: git
+    url: https://github.com/sura-framework/sura_hardware_interface.git
+    version: segunda-etapa
+
+  sura_imu:
+    type: git
+    url: https://github.com/sura-framework/sura_imu.git
+    version: segunda-etapa
+
+  sura_localization:
+    type: git
+    url: https://github.com/sura-framework/sura_localization.git
+    version: segunda-etapa
+
+  sura_msgs:
+    type: git
+    url: https://github.com/sura-framework/sura_msgs.git
+    version: segunda-etapa
+
+  sura_navigator:
+    type: git
+    url: https://github.com/sura-framework/sura_navigator.git
+    version: segunda-etapa
+
+  sura_sensors:
+    type: git
+    url: https://github.com/sura-framework/sura_sensors.git
+    version: segunda-etapa
+
+  sura_teleop:
+    type: git
+    url: https://github.com/sura-framework/sura_teleop.git
+    version: segunda-etapa
+
+  sura_actions:
+    type: git
+    url: https://github.com/sura-framework/sura_actions.git
+    version: segunda-etapa
+
+  sura_safety:
+    type: git
+    url: https://github.com/sura-framework/sura_safety.git
+    version: segunda-etapa
+
+  sura_bt:
+    type: git
+    url: https://github.com/sura-framework/sura_bt.git
+    version: segunda-etapa
+
+  sura_aruco_localization:
+    type: git
+    url: https://github.com/sura-framework/sura_aruco_localization.git
+    version: segunda-etapa
+
+  bluerov_description:
+    type: git
+    url: https://github.com/sura-framework/bluerov_description.git
+    version: segunda-etapa
+
+  cirtesub_description:
+    type: git
+    url: https://github.com/sura-framework/cirtesub_description.git
+    version: segunda-etapa
+
+  blueboat_description:
+    type: git
+    url: https://github.com/sura-framework/blueboat_description.git
+    version: segunda-etapa

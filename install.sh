@@ -39,6 +39,7 @@ echo
 echo "You can now run SURA from any directory:"
 echo "  sura setup"
 echo "  sura start"
+echo "  sura start --ws <path>   (another workspace)"
 echo "  sura shell"
 echo "  sura stop"
 echo

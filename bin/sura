@@ -33,12 +33,82 @@ resolve_sura_home() {
   pwd
 }
 
+# SURA_HOME is the folder of this tool (docker-compose.yml). The workspace mounted in the
+# container, SURA_WS, is the same folder unless the user chooses another one.
 SURA_HOME="$(resolve_sura_home)"
-CONFIG_DIR="$SURA_HOME/$CONFIG_DIR_NAME"
-CONFIG_FILE="$CONFIG_DIR/$CONFIG_FILE_NAME"
 COMPOSE_FILE="$SURA_HOME/$COMPOSE_FILE_NAME"
+WORKSPACE_CHOICE_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/sura/workspace"
+WORKSPACE_ENV="${SURA_WS:-}"
+WORKSPACE_OPTION=""
+WORKSPACE_SOURCE=""
+CONFIG_DIR=""
+CONFIG_FILE=""
 
 export SURA_HOME
+
+saved_workspace() {
+  if [ -f "$WORKSPACE_CHOICE_FILE" ]; then
+    head -n 1 "$WORKSPACE_CHOICE_FILE"
+  fi
+}
+
+# Order: --ws, SURA_WS, last chosen workspace, folder of the tool. The commands about a runtime
+# that is already started look at the last chosen one before SURA_WS, so that they always use the
+# workspace of "sura start".
+select_workspace() {
+  local command="$1"
+  local saved
+  saved="$(saved_workspace)"
+
+  if [ -n "$WORKSPACE_OPTION" ]; then
+    SURA_WS="$WORKSPACE_OPTION"
+    WORKSPACE_SOURCE="option --ws"
+  elif [ -n "$WORKSPACE_ENV" ] && { [ -z "$saved" ] || [[ "$command" =~ ^(start|setup)$ ]]; }; then
+    SURA_WS="$WORKSPACE_ENV"
+    WORKSPACE_SOURCE="variable SURA_WS"
+  elif [ -n "$saved" ]; then
+    SURA_WS="$saved"
+    WORKSPACE_SOURCE="last chosen workspace"
+  else
+    SURA_WS="$SURA_HOME"
+    WORKSPACE_SOURCE="default"
+  fi
+
+  # Absolute path, because docker compose runs from the folder of the tool.
+  if [ -d "$SURA_WS" ]; then
+    SURA_WS="$(cd "$SURA_WS" >/dev/null 2>&1 && pwd)"
+  fi
+
+  CONFIG_DIR="$SURA_WS/$CONFIG_DIR_NAME"
+  CONFIG_FILE="$CONFIG_DIR/$CONFIG_FILE_NAME"
+  export SURA_WS
+}
+
+workspace_problem() {
+  if [ ! -d "$SURA_WS" ]; then
+    echo "The workspace does not exist: $SURA_WS"
+  elif [ ! -d "$SURA_WS/src" ]; then
+    echo "The workspace has no src/ folder: $SURA_WS"
+  fi
+}
+
+save_workspace() {
+  if [ "$WORKSPACE_SOURCE" = "default" ]; then
+    return
+  fi
+  mkdir -p "$(dirname "$WORKSPACE_CHOICE_FILE")"
+  printf '%s\n' "$SURA_WS" > "$WORKSPACE_CHOICE_FILE"
+}
+
+# Another workspace may not have colcon_defaults.yaml, which limits the build on a Raspberry Pi.
+prepare_colcon_defaults() {
+  export SURA_COLCON_DEFAULTS="/sura_ws_meta/colcon_defaults.yaml"
+  if [ ! -f "$SURA_WS/colcon_defaults.yaml" ]; then
+    mkdir -p "$CONFIG_DIR"
+    cp "$SURA_HOME/colcon_defaults.yaml" "$CONFIG_DIR/colcon_defaults.yaml"
+    SURA_COLCON_DEFAULTS="/sura_ws_meta/$CONFIG_DIR_NAME/colcon_defaults.yaml"
+  fi
+}
 
 compose() {
   cd "$SURA_HOME"
@@ -51,6 +121,15 @@ compose() {
 require_workspace() {
   if [ ! -f "$COMPOSE_FILE" ]; then
     print_error "docker-compose.yml was not found in $SURA_HOME"
+    exit 1
+  fi
+
+  local problem
+  problem="$(workspace_problem)"
+  if [ -n "$problem" ]; then
+    print_error "$problem"
+    echo "It comes from: $WORKSPACE_SOURCE" >&2
+    echo "Choose another one with: sura start --ws <path>" >&2
     exit 1
   fi
 }
@@ -168,9 +247,11 @@ start_runtime() {
   require_workspace
   require_docker
   ensure_config_exists
+  prepare_colcon_defaults
+  save_workspace
 
   echo "Starting SURA Docker runtime..."
-  echo "Workspace: $SURA_HOME"
+  echo "Workspace: $SURA_WS ($WORKSPACE_SOURCE)"
   echo
 
   compose up -d
@@ -183,14 +264,19 @@ start_runtime() {
 }
 
 stop_runtime() {
-  require_workspace
   require_docker
 
   echo "Stopping SURA Docker runtime..."
-  echo "Workspace: $SURA_HOME"
+  echo "Workspace: $SURA_WS"
   echo
 
-  compose down
+  # Without its configuration, for example if the workspace was moved, the compose file cannot be
+  # read. The project name is enough to stop the container.
+  if [ -f "$CONFIG_FILE" ]; then
+    compose down
+  else
+    docker compose -p sura down
+  fi
 
   if [ -f "$CONFIG_FILE" ]; then
     rm -f "$CONFIG_FILE"
@@ -207,8 +293,11 @@ restart_runtime() {
   require_workspace
   require_docker
   ensure_config_exists
+  prepare_colcon_defaults
+  save_workspace
 
   echo "Restarting SURA Docker runtime..."
+  echo "Workspace: $SURA_WS"
   echo
 
   compose down
@@ -286,9 +375,20 @@ run_doctor() {
   echo "System check"
   echo
 
-  echo "Workspace:"
+  echo "Workspace ($WORKSPACE_SOURCE):"
+  echo "  $SURA_WS"
+  echo
+  echo "SURA tool:"
   echo "  $SURA_HOME"
   echo
+
+  local problem
+  problem="$(workspace_problem)"
+  if [ -z "$problem" ]; then
+    echo "[OK] workspace with a src/ folder found"
+  else
+    echo "[FAIL] $problem"
+  fi
 
   if [ -f "$COMPOSE_FILE" ]; then
     echo "[OK] docker-compose.yml found"
@@ -322,7 +422,7 @@ print_help() {
 SURA Robot Runtime
 
 Usage:
-  sura <command>
+  sura <command> [--ws <path>]
 
 Commands:
   setup          Configure robot name, ROS_DOMAIN_ID and DDS middleware
@@ -338,21 +438,62 @@ Commands:
   home           Print the SURA workspace path
   help           Show this help message
 
+Workspace:
+  --ws <path>    Workspace to mount in the container. It must have a src/ folder
+  SURA_WS        Environment variable with the same purpose
+
+  "sura start" uses --ws, then SURA_WS, then the last workspace chosen and, if
+  there is none, the folder where SURA is installed. The rest of the commands
+  use the workspace that was started.
+
 Examples:
   sura setup
   sura start
+  sura start --ws ~/my_ws
   sura shell
   sura stop
 EOF
 }
 
 main() {
-  local command="${1:-help}"
+  local command=""
+
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --ws)
+        if [ $# -lt 2 ] || [ -z "$2" ]; then
+          print_error "--ws needs a path"
+          exit 1
+        fi
+        WORKSPACE_OPTION="$2"
+        shift 2
+        ;;
+      --ws=*)
+        WORKSPACE_OPTION="${1#--ws=}"
+        if [ -z "$WORKSPACE_OPTION" ]; then
+          print_error "--ws needs a path"
+          exit 1
+        fi
+        shift
+        ;;
+      *)
+        if [ -n "$command" ]; then
+          print_error "Unexpected argument: $1"
+          exit 1
+        fi
+        command="$1"
+        shift
+        ;;
+    esac
+  done
+  command="${command:-help}"
+  select_workspace "$command"
 
   case "$command" in
     setup)
       require_workspace
       configure_runtime
+      save_workspace
       ;;
 
     start)
@@ -401,7 +542,7 @@ main() {
       ;;
 
     home)
-      echo "$SURA_HOME"
+      echo "$SURA_WS"
       ;;
 
     help|--help|-h)
