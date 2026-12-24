@@ -1,0 +1,9 @@
+{
+  "description": "Core 1: control loop. Core 2: arbitrator, localization and communication of ros2_control_node. Cores 0 and 3: the rest.",
+  "control_thread": "1",
+  "processes": {
+    "controller_arbitrator|ekf_filter_node|localization_container|ros2_control_node": "2"
+  },
+  "others": "0,3",
+  "load": "0,3"
+}

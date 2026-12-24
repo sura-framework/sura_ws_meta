@@ -98,6 +98,24 @@ applied (150 of 150 in V1).
 
 ## Log
 
+- 2026-12-24. Cloud screening of V2c, to choose what is worth measuring on the Raspberry Pi. Results in
+  `reports/2026-12-24_cloud_screening`. Priorities and cores: 6 configurations with load, 5 repetitions
+  of 40 s, 30 of 30 runs valid. `SCHED_FIFO` 40 for the arbitrator, the localization and the
+  communication threads of `ros2_control_node` (`--chain-fifo 40`) lowers setpoint to thrusters, P95, by
+  12 % (p = 0.015) and the time waiting for a core by 48 %; the execution of the loop rises from 75 to
+  116 us. Reserving cores (`chain.json`, load kept out) delays the wake-up from 28 to 82 us. With
+  `SCHED_DEADLINE` (`--loop-deadline`) the loop wakes up 1.2 ms late: discarded as applied here, from
+  outside. No configuration improves the tail of the loop in a demonstrable way.
+- 2026-12-24. **`lock_memory` must be written in the configuration of every version.** By default
+  `ros2_control_node` enables it only with a real-time kernel, so changing the kernel would change two
+  things. Locked, that process grows from 49 to 449 MiB (118 with stacks of 1 MiB, `ulimit -s 1024`).
+- 2026-12-24. Network in namespaces of one PC (`network/`): 17 cases, 5 repetitions of 10 s. With two
+  subscribers CycloneDDS sends the images by multicast and they fill the port of the Pi 4. Unicast data,
+  or two domains plus priority, keep the control loop between the two Pi at 0.46 ms; two domains alone
+  do not. A third domain costs 0.24 ms. IGMP snooping does not stop the images, because discovery uses
+  the same multicast group.
+- 2026-12-24. The control loop of V2c asks for memory about 63 times per cycle
+  (`instrumentation/allocation_counter.c`, loaded with `EXTRA_PRELOAD=:/path/to/library.so`).
 - 2026-12-24. Cloud campaign V2c: V1, `Base` (`v1_merged.repos`: only the diagnostics merged),
   `P3` (`v2c_p3.repos`: Base and proposal 3), `P7` (`v2c_p7.repos`: Base and proposal 7) and V2c (the
   three), with and without load, 5 repetitions of 40 s, 50 of 50 runs valid. Results in

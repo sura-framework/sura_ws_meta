@@ -2,8 +2,10 @@
 
 Results until now, all of them on a cloud computer and only indicative: `reports/2026-12-24_cloud`
 (V0 and V1), `reports/2026-12-24_cloud_partitions` (ways to split the cores),
-`reports/2026-12-24_cloud_v2` (V1 and V2), `reports/2026-12-24_cloud_v2b` (V1 and V2b) and
-`reports/2026-12-24_cloud_v2c` (V1 and V2c, the current one).
+`reports/2026-12-24_cloud_v2` (V1 and V2), `reports/2026-12-24_cloud_v2b` (V1 and V2b),
+`reports/2026-12-24_cloud_v2c` (V1 and V2c, the current one) and
+`reports/2026-12-24_cloud_screening` (priorities, cores and network, all with V2c). The network
+tests have their own instructions in `network/README.md`.
 
 Measures how each version of SURA uses the computer, for the paper. The same scripts work on a
 Raspberry Pi 4 and on a PC. SURA itself is not modified to be measured.

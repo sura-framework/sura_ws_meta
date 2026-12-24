@@ -234,6 +234,28 @@ def apply_partition(root, partition):
                 continue
 
 
+CHAIN = r"controller_arbitrator|ekf_filter_node|localization_container|ros2_control_node"
+
+
+def apply_priorities(root, arguments):
+    """Real-time priority for the nodes between the sensors, the commands and the control loop."""
+    changed = []
+    for pid in descendants(root):
+        name = process_name(pid)
+        for tid in os.listdir(f"/proc/{pid}/task") if os.path.isdir(f"/proc/{pid}/task") else []:
+            loop = name == "ros2_control_node" and os.sched_getscheduler(int(tid)) == os.SCHED_FIFO
+            if loop and arguments.loop_deadline:
+                command = ["chrt", "-d", "--sched-runtime", "1000000", "--sched-deadline", "2000000",
+                           "--sched-period", "5000000", "-p", "0", tid]
+            elif not loop and arguments.chain_fifo and re.fullmatch(CHAIN, name):
+                command = ["chrt", "-f", "-p", str(arguments.chain_fifo), tid]
+            else:
+                continue
+            result = subprocess.run(command, capture_output=True, text=True, check=False)
+            changed.append([name, tid, result.returncode, result.stderr.strip()])
+    return changed
+
+
 def start_load(arguments, partition):
     """Other programs competing for the computer: arithmetic workers and one of memory."""
     if not arguments.load:
@@ -300,6 +322,11 @@ def main():
                         help="cores of the load, for example \"0 3\" (default: any)")
     parser.add_argument("--keep-awake", type=int, metavar="CORE",
                         help="core that must not sleep, to see the cost of waking it up")
+    parser.add_argument("--chain-fifo", type=int, default=0,
+                        help="SCHED_FIFO priority of the arbitrator, the localization and the "
+                             "communication threads of ros2_control_node")
+    parser.add_argument("--loop-deadline", action="store_true",
+                        help="SCHED_DEADLINE for the control loop, instead of SCHED_FIFO")
     parser.add_argument("--stress", default="stress-ng", help="path of stress-ng")
     arguments = parser.parse_args()
     partition = json.loads(read_text(arguments.partition)) if arguments.partition else None
@@ -320,7 +347,7 @@ def main():
     launch = ["ros2", "launch", "sura_bringup", "sura_bringup.launch.py",
               f"robot_namespace:={arguments.robot}"]
     if not arguments.no_probe:
-        launch += ["--launch-prefix", f"env LD_PRELOAD={package_file('libloop_probe.so')}",
+        launch += ["--launch-prefix", f"env LD_PRELOAD={package_file('libloop_probe.so')}{os.environ.get('EXTRA_PRELOAD', '')}",
                    "--launch-prefix-filter", "ros2_control_node$"]
 
     sura = workload = load = awake = None
@@ -343,6 +370,7 @@ def main():
             time.sleep(max(0.0, arguments.warm_up - 8.0))
             if partition:
                 apply_partition(sura.pid, partition)
+            details["priorities_changed"] = apply_priorities(sura.pid, arguments)
             load = start_load(arguments, partition)
             awake = keep_awake(arguments.keep_awake)
             if workload is None:
