@@ -12,6 +12,7 @@ is written here, with its commit. Numbers go in the results, not here.
 | V1 | `configs/v1.repos` (`code-cleaning`, 2026-12-23) | Fixed |
 | V2 | `configs/v2.repos` (V1 plus `core-partitioning`, 2026-12-24) | Fixed, cloud only |
 | V2b | `configs/v2b.repos` (V1 plus the end of `core-partitioning`, 2026-12-24) | Fixed, cloud only |
+| V2c | `configs/v2c.repos` (V1 plus the end of `core-partitioning`, 2026-12-24 17:00 UTC) | Fixed, cloud only |
 | V3, V4 | Real-time scheduling, everything together | Not defined yet |
 
 ## From V0 to V1
@@ -55,6 +56,28 @@ V2b replaces the partition of V2, which `core-partitioning` no longer has.
 Checked against V1 with simulated sensors: same nodes, topics, publishers, services, parameters and 52
 diagnostics, plus the container and its three services. If that process dies, all of them are lost.
 
+## From V1 to V2c
+
+V2c is what `core-partitioning` has now. It keeps the diagnostics of V2b in one process, removes
+`cpu_affinity`, and adds the proposals 3 and 7 approved by Salvador.
+
+- **P3**, `sura_controllers`: the inputs of the controllers set `ignore_local_publications`. The
+  commands between controllers already travel in memory, so DDS no longer delivers them again inside
+  the process. The topics are published as before and other processes can still write to them.
+  With Fast DDS there may be no gain: only CycloneDDS was measured.
+- **P7**, `sura_imu`, `sura_localization`, `sura_navigator` and `sura_bringup`: the calibration
+  filter, `imu_ned_to_enu`, `pressure_to_pose`, `enu_to_ned_odometry` and the navigator run in
+  `localization_container`. It uses `component_container_isolated`: each node has its own thread,
+  because `enu_to_ned_odometry` can wait up to 0.1 s for a transform. The launch files still start
+  one process per node when they are used alone. If the container dies, the navigation is lost.
+  `surface_fastlio.launch.py` still starts its own processes.
+
+Checked against V1 with simulated sensors, both running at the same time: same nodes (plus the two
+containers), 98 topics with the same publishers, subscribers and QoS, same services (plus those of
+the containers), same parameters, same 52 diagnostics, same navigation rate and values. An external
+process wrote to the input of `body_force` while the chain was writing it: 149 of 149 commands were
+applied (150 of 150 in V1).
+
 ## Limitations
 
 - A PC in the cloud is not a Raspberry Pi: another architecture, more memory, virtual cores shared
@@ -75,6 +98,22 @@ diagnostics, plus the container and its three services. If that process dies, al
 
 ## Log
 
+- 2026-12-24. Cloud campaign V2c: V1, `Base` (`v1_merged.repos`: only the diagnostics merged),
+  `P3` (`v2c_p3.repos`: Base and proposal 3), `P7` (`v2c_p7.repos`: Base and proposal 7) and V2c (the
+  three), with and without load, 5 repetitions of 40 s, 50 of 50 runs valid. Results in
+  `reports/2026-12-24_cloud_v2c`. The changes in its tables are against V1; the ones below are
+  against Base, without load / with load, with the p of Welch.
+  - **P3**: CPU of `ros2_control_node` -35 % / -49 % (p < 0.001), CPU of SURA -15 % (p = 0.008) /
+    -23 % (p = 0.004). With load, the median execution of the cycle falls 30 % (109 to 76 us,
+    p < 0.001) and its P99.9 26 % (p = 0.04). Without load the cycle does not change, and `write`
+    takes 2 us more (p = 0.02). The reason of that difference has not been studied.
+  - **P7**: 4 processes and 40 threads less, memory -10 % (p < 0.001), context switches -21 % / -15 %
+    (p < 0.001), CPU of SURA -10 % (p = 0.02) / -11 % (p = 0.08, not conclusive). The control loop
+    does not change.
+  - **V2c against V1**: CPU of SURA -36 % / -46 %, memory -43 % (418 to 240 MiB), threads -50 %,
+    context switches -55 % (p < 0.001). The worst response with load falls on average (8.3 to 3.2 ms)
+    but it is not conclusive (p = 0.11). No latency from a sensor or a setpoint to the thrusters
+    changes in a demonstrable way. The start takes 0.2 s more (p = 0.06).
 - 2026-12-24. Cloud campaign V2b against V1, with each change alone, with and without load:
   5 repetitions of 40 s, 40 of 40 runs valid. Results in `reports/2026-12-24_cloud_v2b`. Without load,
   one process for the diagnostics lowers the CPU of SURA by 22 % (p = 0.003), its memory by 36 %, its
