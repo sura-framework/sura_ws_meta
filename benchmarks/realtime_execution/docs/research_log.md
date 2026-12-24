@@ -98,6 +98,13 @@ applied (150 of 150 in V1).
 
 ## Log
 
+- 2026-12-24. Memory of V2c for 30 minutes with load, one run, a sample every 10 s
+  (`reports/2026-12-24_cloud_screening/memory_30min.txt`: sample, process, pid, anonymous memory in
+  KiB). The 15 processes grow about 145 KiB per minute, with drops, and then stop, 1.1 to 2.3 MiB
+  higher. 11 of them had been flat for 3 to 9 minutes at the end. `ros2_control_node`,
+  `localization_container` and two static transforms for 2 minutes or less, so it is not
+  confirmed for them. The cause is not known. Memory has to be compared after the first half hour, and
+  the run of 8 hours on the Raspberry Pi is still needed.
 - 2026-12-24. Cloud screening of V2c, to choose what is worth measuring on the Raspberry Pi. Results in
   `reports/2026-12-24_cloud_screening`. Priorities and cores: 6 configurations with load, 5 repetitions
   of 40 s, 30 of 30 runs valid. `SCHED_FIFO` 40 for the arbitrator, the localization and the
