@@ -1,0 +1,7 @@
+{
+  "description": "Only the control thread has its own core.",
+  "control_thread": "1",
+  "processes": {},
+  "others": "0,2,3",
+  "load": "0,2,3"
+}

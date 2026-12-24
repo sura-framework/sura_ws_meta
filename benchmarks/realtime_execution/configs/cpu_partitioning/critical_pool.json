@@ -1,0 +1,9 @@
+{
+  "description": "Core 1: control thread. Cores 2 and 3: sensors, estimation, arbitrator and actions together. Core 0: everything else.",
+  "control_thread": "1",
+  "processes": {
+    "ekf_filter_node|navsat_transform_node|imu_ned_to_enu|pressure_to_pose|enu_to_ned_odometry|sura_navigator|sura_imu.*|robot_state_publisher|world_ned_to_.*|controller_arbitrator|.*action_node|path_manager_lifecycle_node|sura_control_manager_node|sura_bt_runner|ros2_control_node": "2,3"
+  },
+  "others": "0",
+  "load": "0"
+}

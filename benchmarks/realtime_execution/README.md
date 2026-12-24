@@ -1,6 +1,8 @@
 # Real-time execution study
 
-First results: `reports/2026-12-24_cloud` (cloud computer, only indicative).
+Results until now, all of them on a cloud computer and only indicative: `reports/2026-12-24_cloud`
+(V0 and V1), `reports/2026-12-24_cloud_partitions` (ways to split the cores) and
+`reports/2026-12-24_cloud_v2` (V1 and V2).
 
 Measures how each version of SURA uses the computer, for the paper. The same scripts work on a
 Raspberry Pi 4 and on a PC. SURA itself is not modified to be measured.
@@ -10,6 +12,7 @@ Raspberry Pi 4 and on a PC. SURA itself is not modified to be measured.
 | V0 | Original SURA (`main`), built as its README says | `configs/v0.repos` |
 | V0-Release | The same code as V0, built with `-O3` | `configs/v0.repos` |
 | V1 | Refactored SURA (`code-cleaning`) | `configs/v1.repos` |
+| V2 | V1 with a partition of the processor cores (`core-partitioning`) | `configs/v2.repos` |
 
 V0-Release separates two effects: V1 builds in Release mode by default and V0 does not, so part of
 the change from V0 to V1 comes from the compiler and not from the new code.
@@ -60,6 +63,12 @@ The maximum is the largest value observed. It is not a proven worst case.
    python3 scripts/run_experiment.py V1 $PWD/v1 results/raw --real --platform robot \
      --warm-up 90 --duration 600
    ```
+
+   To compete for the processor, `--load 5` starts five workers of `stress-ng` (four of CPU and one
+   of memory) during the measurement. `--partition` tries a file of `configs/cpu_partitioning` on a
+   version that has no partition of its own, without changing it. The load then uses the cores that
+   the file gives it; `--load-cores "0 3"` chooses them, and by default it uses all of them. In `run_matrix.py` both can be
+   given to one version only, after commas: `V1-load=$PWD/v1,--load,5`.
 
 4. Tables (CSV, Markdown) and figures (PDF, SVG, PNG):
 

@@ -1,0 +1,10 @@
+{
+  "description": "Core 0: system, diagnostics. Core 1: control thread. Core 2: sensors and estimation. Core 3: arbitrator, actions and mission.",
+  "control_thread": "1",
+  "processes": {
+    "ekf_filter_node|navsat_transform_node|imu_ned_to_enu|pressure_to_pose|enu_to_ned_odometry|sura_navigator|sura_imu.*|robot_state_publisher|world_ned_to_.*|ros2_control_node": "2",
+    "controller_arbitrator|.*action_node|path_manager_lifecycle_node|sura_control_manager_node|sura_bt_runner": "3"
+  },
+  "others": "0",
+  "load": "0,3"
+}

@@ -224,6 +224,12 @@ def table(runs, versions, output):
     print("\n".join(lines))
 
 
+def name_versions(axis, positions, versions):
+    axis.set_xticks(positions, versions, fontsize=8)
+    if sum(map(len, versions)) > 20:
+        axis.tick_params(axis="x", labelrotation=90)
+
+
 def save(figure, output, name):
     figure.tight_layout()
     for extension in ("pdf", "svg", "png"):
@@ -238,8 +244,8 @@ def tail_figure(runs, versions, output, name, label, limit=None):
         parts = [run["series"][name] for run in runs[version] if name in run["series"]]
         if parts:
             data = np.sort(np.concatenate(parts))
-            axis.plot(data, 1.0 - np.arange(len(data)) / len(data), style, color=colour,
-                      linewidth=1.8, label=version)
+            axis.plot(data, 1.0 - np.arange(len(data)) / len(data), linestyle=style,
+                      color=colour, linewidth=1.8, label=version)
     axis.set(xscale="log", yscale="log", xlabel=label, ylabel="Fraction of samples above")
     if limit:
         axis.axvline(limit, color="#52514e", linewidth=1)
@@ -263,7 +269,7 @@ def latency_figure(runs, versions, output):
             axis.annotate(f"{np.median(values):.3g}", (i, np.percentile(values, 95)), xytext=(0, 4),
                           textcoords="offset points", ha="center", fontsize=8)
         axis.set_title(title, fontsize=10)
-        axis.set_xticks(range(1, len(versions) + 1), versions, fontsize=8)
+        name_versions(axis, range(1, len(versions) + 1), versions)
         axis.set_ylim(bottom=0)
     axes[0].set_ylabel("Latency (ms), label: median")
     save(figure, output, "latency")
@@ -280,12 +286,12 @@ def bar_figure(runs, versions, output):
             mean, half = interval(samples)
             axis.bar(i, mean, 0.6, color=COLOURS[i],
                      yerr=None if np.isnan(half) else half, ecolor="#0b0b0b", capsize=3)
-            axis.annotate(f"{mean:,.0f}" if mean >= 1000 else f"{mean:.3g}", (i, mean + (0 if np.isnan(half) else half)),
+            axis.annotate(f"{mean / 1000:.3g}k" if mean >= 1000 else f"{mean:.3g}", (i, mean + (0 if np.isnan(half) else half)),
                           xytext=(0, 3), textcoords="offset points", ha="center", fontsize=8)
         label, unit, _ = METRICS[name]
         axis.set_title(label, fontsize=9)
         axis.set_ylabel(unit)
-        axis.set_xticks(range(len(versions)), versions, fontsize=8)
+        name_versions(axis, range(len(versions)), versions)
         axis.margins(y=0.15)
     save(figure, output, "resources")
 

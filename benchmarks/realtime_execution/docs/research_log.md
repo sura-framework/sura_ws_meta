@@ -10,7 +10,8 @@ is written here, with its commit. Numbers go in the results, not here.
 | V0 | `configs/v0.repos` (`main`, 2026-12-23) | Fixed |
 | V0-Release | V0 with `-DCMAKE_BUILD_TYPE=Release` | Fixed |
 | V1 | `configs/v1.repos` (`code-cleaning`, 2026-12-23) | Fixed |
-| V2, V3, V4 | CPU partitioning, real-time scheduling, everything together | Not defined yet |
+| V2 | `configs/v2.repos` (V1 plus `core-partitioning`, 2026-12-24) | Fixed, cloud only |
+| V3, V4 | Real-time scheduling, everything together | Not defined yet |
 
 ## From V0 to V1
 
@@ -30,6 +31,16 @@ What can change the measurements. The complete list is `git diff` between the tw
 | `sura_sensors` | Sensors are published from another thread | Execution time |
 | `sura_bringup` | One process loads the controllers and the nodes start in stages | Start-up |
 | `sura_cameras` | Images are processed only if somebody uses them | CPU with cameras (not measured) |
+
+## From V1 to V2
+
+| Package | Change |
+|---|---|
+| `sura_bringup` | Reads `cpu_partition` of `bringup_description.yaml` and gives its cores to each process when it starts. Without that section, nothing changes |
+| `bluerov_description` | Core 1: control thread (`cpu_affinity`, a parameter `ros2_control` already has). Core 2: other threads of `ros2_control_node`, sensors and estimation. Core 3: arbitrator, watchdog, actions and mission. Core 0: diagnostics and the rest |
+
+No control law, gain, rate or scheduling policy changes. Other programs of the computer can still use
+the four cores: keeping them out needs the configuration of the system, which is not touched.
 
 ## Limitations
 
@@ -51,6 +62,27 @@ What can change the measurements. The complete list is `git diff` between the tw
 
 ## Log
 
+- 2026-12-24. Cloud campaign V2 against V1: 5 repetitions of 40 s without load, with load in any core
+  and, only V2, with the load kept in cores 0 and 3. 25 of 25 runs valid. Results in
+  `reports/2026-12-24_cloud_v2`. **V2 does not show a demonstrated improvement of the control loop.**
+  With load, the worst response is lower on average (4.3 to 2.0 ms) but the runs vary too much
+  (Welch p = 0.29), so the clear reduction of the campaign of partitions was not repeated. Only the
+  way through the arbitrator is better in both cases (0.51 to 0.35 ms without load). Without load the
+  median wake-up (18.5 to 29 µs), the context switches (+19 %) and the start (+0.24 s) are worse.
+  Runs of 40 s have too few slow cycles to compare tails: use at least 10 minutes on the Pi 4.
+- 2026-12-24. The generator of simulated sensors (`workload`) always runs with `SCHED_FIFO` 20 from
+  now on, so that the load does not delay the sensors themselves. In the campaign of partitions it
+  had that priority in all the runs except the version `none` without load: **the comparison without
+  load of that campaign is not valid** and is not used. The first campaign ran without priority in
+  every version, so its comparison is fair, but its latencies cannot be mixed with later ones.
+- 2026-12-24. Partition chosen for V2: `four_cores`, with `robot_watchdog` moved to core 3. It is not
+  distinguishable from `control_estimation` with these data. What
+  improves with load is the worst observed response; the median wake-up is worse in the four
+  partitions. Giving a core to the control thread alone (`control`) improves nothing.
+- 2026-12-24. Cloud campaign of partitions on V1, applied from outside (`configs/cpu_partitioning`):
+  none and four partitions, with load (5 repetitions) and without it (3), 40 s each. 40 of 40 runs
+  valid. Results with load in `reports/2026-12-24_cloud_partitions`. In the runs with partition the load was also kept in some cores, so the partition and the
+  confinement of the load are not separated there.
 - 2026-12-24. Cloud campaign V0, V0-Release and V1: 5 repetitions, order rotated, 60 s each after a
   40 s warm-up, 30 latency trials of each kind. 15 of 15 runs valid. Results in
   `reports/2026-12-24_cloud`. It is shorter than the protocol of the paper (10 minutes per run),

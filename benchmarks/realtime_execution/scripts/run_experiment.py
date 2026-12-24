@@ -209,6 +209,42 @@ class Monitor(threading.Thread):
                 return
 
 
+# --- CPU partitioning and load -----------------------------------------------------------
+
+
+def cores(text):
+    found = set()
+    for part in text.split(","):
+        first, _, last = part.partition("-")
+        found.update(range(int(first), int(last or first) + 1))
+    return found
+
+
+def apply_partition(root, partition):
+    """Assign every thread of SURA to the cores of its group. It ends with the processes."""
+    for pid in descendants(root):
+        name = process_name(pid)
+        allowed = next((value for pattern, value in partition["processes"].items()
+                        if re.fullmatch(pattern, name)), partition["others"])
+        for tid in os.listdir(f"/proc/{pid}/task") if os.path.isdir(f"/proc/{pid}/task") else []:
+            try:
+                control = name == "ros2_control_node" and os.sched_getscheduler(int(tid)) == os.SCHED_FIFO
+                os.sched_setaffinity(int(tid), cores(partition["control_thread"] if control else allowed))
+            except ProcessLookupError:
+                continue
+
+
+def start_load(arguments, partition):
+    """Other programs competing for the computer: arithmetic workers and one of memory."""
+    if not arguments.load:
+        return None
+    command = [arguments.stress, "--cpu", str(arguments.load - 1), "--stream", "1", "--quiet"]
+    allowed = arguments.load_cores.replace(" ", ",") or (partition and partition["load"])
+    if allowed:
+        command = ["taskset", "-c", allowed, *command]
+    return subprocess.Popen(command, start_new_session=True)
+
+
 # --- Experiment -------------------------------------------------------------------------
 
 
@@ -248,7 +284,14 @@ def main():
     parser.add_argument("--no-probe", action="store_true", help="to measure the cost of the probe")
     parser.add_argument("--real", action="store_true",
                         help="real robot: no simulated sensors, no activation, no latency trials")
+    parser.add_argument("--partition", help="JSON file of configs/cpu_partitioning")
+    parser.add_argument("--load", type=int, default=0,
+                        help="workers of stress-ng: all but one use the CPU and the last the memory")
+    parser.add_argument("--load-cores", default="",
+                        help="cores of the load, for example \"0 3\" (default: any)")
+    parser.add_argument("--stress", default="stress-ng", help="path of stress-ng")
     arguments = parser.parse_args()
+    partition = json.loads(read_text(arguments.partition)) if arguments.partition else None
 
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     identifier = f"{stamp}_{arguments.platform}_{arguments.version}_r{arguments.repetition}"
@@ -256,6 +299,7 @@ def main():
     os.makedirs(folder)
     details = metadata(arguments)
     details["identifier"] = identifier
+    details["partition"] = partition
 
     memory_file = f"/dev/shm/{identifier}.bin"
     environment = dict(os.environ)
@@ -268,14 +312,16 @@ def main():
         launch += ["--launch-prefix", f"env LD_PRELOAD={package_file('libloop_probe.so')}",
                    "--launch-prefix-filter", "ros2_control_node$"]
 
-    sura = workload = None
+    sura = workload = load = None
     with open(os.path.join(folder, "sura.log"), "w", encoding="utf-8") as log:
         try:
             monitor = Monitor()
             launched = time.monotonic()
             if not arguments.real:
+                # It stands for the hardware of the robot, which does not compete for the cores.
+                priority = ["chrt", "-f", "20"]
                 workload = subprocess.Popen(
-                    [package_file("workload"), arguments.robot,
+                    [*priority, package_file("workload"), arguments.robot,
                      os.path.join(folder, "workload.json"), str(arguments.warm_up),
                      str(arguments.duration), str(arguments.trials)],
                     stdout=subprocess.PIPE, stderr=log, text=True, start_new_session=True,
@@ -283,8 +329,12 @@ def main():
             sura = subprocess.Popen(
                 launch, stdout=log, stderr=log, env=environment, start_new_session=True
             )
+            time.sleep(max(0.0, arguments.warm_up - 8.0))
+            if partition:
+                apply_partition(sura.pid, partition)
+            load = start_load(arguments, partition)
             if workload is None:
-                time.sleep(arguments.warm_up)
+                time.sleep(8.0)
                 before = snapshot(sura.pid)
                 time.sleep(arguments.duration)
                 after = snapshot(sura.pid)
@@ -304,6 +354,7 @@ def main():
                 r"^\[ERROR\] \[(.+?)\]: process has died", read_text(log.name), re.M)
             details["valid"] = sura.poll() is None and not details["died"]
         finally:
+            stop(load)
             stop(workload)
             stop(sura)
             monitor.stopped.set()

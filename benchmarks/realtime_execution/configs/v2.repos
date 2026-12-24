@@ -1,0 +1,74 @@
+# V2 of the study: V1 plus the branch core-partitioning of two packages. Do not update.
+repositories:
+  blueboat_description:
+    type: git
+    url: https://github.com/sura-framework/blueboat_description.git
+    version: 91bcac86115f4b075c768d9df4835406017f3950
+  bluerov_description:
+    type: git
+    url: https://github.com/sura-framework/bluerov_description.git
+    version: b12381792c6ba9da0639d7ce0c6922812f0703c5
+  cirtesub_description:
+    type: git
+    url: https://github.com/sura-framework/cirtesub_description.git
+    version: 9d30e2506c3495a7bb4decf1a60d5dd55a9d0cbf
+  sura_actions:
+    type: git
+    url: https://github.com/sura-framework/sura_actions.git
+    version: bc4db1208437973f817d27ff1484026b831e53d7
+  sura_aruco_localization:
+    type: git
+    url: https://github.com/sura-framework/sura_aruco_localization.git
+    version: 63c65efa0b32dff67dc6bc6517c1e6472fbeeff4
+  sura_bringup:
+    type: git
+    url: https://github.com/sura-framework/sura_bringup.git
+    version: 706e057e0d2b3102b991163e1ed58702193f13fa
+  sura_bt:
+    type: git
+    url: https://github.com/sura-framework/sura_bt.git
+    version: 6eb574d9cd9bc7508d0dbd91a480ce415fb7b8e1
+  sura_cameras:
+    type: git
+    url: https://github.com/sura-framework/sura_cameras.git
+    version: 01cfae28a5b6f7da8f082f916cbf04bd853d3727
+  sura_controllers:
+    type: git
+    url: https://github.com/sura-framework/sura_controllers.git
+    version: be65f582bba1f0c8e8f161ee3c1f3ecad8911523
+  sura_diagnostics:
+    type: git
+    url: https://github.com/sura-framework/sura_diagnostics.git
+    version: bf04e8406057abcf4251cc9ea7ba3a42d2029071
+  sura_hardware_interface:
+    type: git
+    url: https://github.com/sura-framework/sura_hardware_interface.git
+    version: bf1522e6483be2996824f594f0800392dc77335d
+  sura_imu:
+    type: git
+    url: https://github.com/sura-framework/sura_imu.git
+    version: f033b5971fd2024491b968ea73bbb8d670894840
+  sura_localization:
+    type: git
+    url: https://github.com/sura-framework/sura_localization.git
+    version: a325617736fe39d1a48ebbfde9d4d8f93ba8756b
+  sura_msgs:
+    type: git
+    url: https://github.com/sura-framework/sura_msgs.git
+    version: 4a8bedf14cbf18a2b47a58133db93224d6de2079
+  sura_navigator:
+    type: git
+    url: https://github.com/sura-framework/sura_navigator.git
+    version: 8309c7bc43b66d62c22a78e5299aa0260c390756
+  sura_safety:
+    type: git
+    url: https://github.com/sura-framework/sura_safety.git
+    version: 9055e1747cf7d83579bb8667646f8dea4c7f6320
+  sura_sensors:
+    type: git
+    url: https://github.com/sura-framework/sura_sensors.git
+    version: a48531ae794ace2700863b82f49423d47062f83a
+  sura_teleop:
+    type: git
+    url: https://github.com/sura-framework/sura_teleop.git
+    version: 321f9c5e89d40e8bec1c33c38ac257c3dc1991d1

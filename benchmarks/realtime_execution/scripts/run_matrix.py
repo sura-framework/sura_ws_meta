@@ -3,6 +3,8 @@
 
     run_matrix.py <results> --repetitions 5 V0=/path/to/v0 V1=/path/to/v1 -- --duration 600
 
+A version can have its own options after commas: V1-load=/path/to/v1,--load,4
+
 What follows -- is passed to run_experiment.py. Each workspace is sourced by itself.
 """
 
@@ -46,12 +48,13 @@ def main():
     failed = 0
     for repetition in range(arguments.first, arguments.first + arguments.repetitions):
         shift = (repetition - 1) % len(versions)
-        for name, workspace in versions[shift:] + versions[:shift]:
+        for name, value in versions[shift:] + versions[:shift]:
+            workspace, *options = value.split(",")
             cool_down(arguments.cool_to)
             result = subprocess.run(
                 ["bash", "-c", 'source "$1/install/setup.bash" && shift && exec python3 "$@"', "bash",
                  workspace, script, name, workspace, arguments.results,
-                 "--repetition", str(repetition), *extra],
+                 "--repetition", str(repetition), *options, *extra],
                 check=False,
             )
             failed += result.returncode != 0
