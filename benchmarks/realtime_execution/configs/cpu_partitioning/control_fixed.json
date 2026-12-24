@@ -1,0 +1,7 @@
+{
+  "description": "The control thread always runs on core 1, but the others can use that core too.",
+  "control_thread": "1",
+  "processes": {},
+  "others": "0-3",
+  "load": "0-3"
+}

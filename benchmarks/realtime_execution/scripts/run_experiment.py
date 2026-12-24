@@ -245,6 +245,15 @@ def start_load(arguments, partition):
     return subprocess.Popen(command, start_new_session=True)
 
 
+def keep_awake(core):
+    """Occupy a core only when nobody else wants it, so that it never sleeps. Only to diagnose."""
+    if core is None:
+        return None
+    return subprocess.Popen(
+        ["chrt", "-i", "0", "taskset", "-c", str(core), sys.executable, "-c", "while True: pass"],
+        start_new_session=True)
+
+
 # --- Experiment -------------------------------------------------------------------------
 
 
@@ -289,6 +298,8 @@ def main():
                         help="workers of stress-ng: all but one use the CPU and the last the memory")
     parser.add_argument("--load-cores", default="",
                         help="cores of the load, for example \"0 3\" (default: any)")
+    parser.add_argument("--keep-awake", type=int, metavar="CORE",
+                        help="core that must not sleep, to see the cost of waking it up")
     parser.add_argument("--stress", default="stress-ng", help="path of stress-ng")
     arguments = parser.parse_args()
     partition = json.loads(read_text(arguments.partition)) if arguments.partition else None
@@ -312,7 +323,7 @@ def main():
         launch += ["--launch-prefix", f"env LD_PRELOAD={package_file('libloop_probe.so')}",
                    "--launch-prefix-filter", "ros2_control_node$"]
 
-    sura = workload = load = None
+    sura = workload = load = awake = None
     with open(os.path.join(folder, "sura.log"), "w", encoding="utf-8") as log:
         try:
             monitor = Monitor()
@@ -333,6 +344,7 @@ def main():
             if partition:
                 apply_partition(sura.pid, partition)
             load = start_load(arguments, partition)
+            awake = keep_awake(arguments.keep_awake)
             if workload is None:
                 time.sleep(8.0)
                 before = snapshot(sura.pid)
@@ -355,6 +367,7 @@ def main():
             details["valid"] = sura.poll() is None and not details["died"]
         finally:
             stop(load)
+            stop(awake)
             stop(workload)
             stop(sura)
             monitor.stopped.set()

@@ -62,6 +62,14 @@ the four cores: keeping them out needs the configuration of the system, which is
 
 ## Log
 
+- 2026-12-24. Why V2 wakes the control thread later: 25 of 25 runs valid, 25 s each, without load.
+  Results in `reports/2026-12-24_cloud_wakeup`. With the partition, core 1 is busy 5 % of the time
+  and sleeps between cycles; waking it is what costs. `V2-awake` keeps it busy with a program of the
+  lowest priority (`--keep-awake`, only to diagnose): the median wake-up falls from 40 to 13 us.
+  `fixed` (`control_fixed.json`: the control thread always on core 1, but the core is not reserved)
+  wakes in 25 us, as V1 (32, not significant), and its P99.9 is lower than in V1 (207 against 364).
+  `pool` does not improve the wake-up. The computer was slower than in the other campaigns: compare
+  only inside this one. `fixed` has not been measured with load.
 - 2026-12-24. Cloud campaign V2 against V1: 5 repetitions of 40 s without load, with load in any core
   and, only V2, with the load kept in cores 0 and 3. 25 of 25 runs valid. Results in
   `reports/2026-12-24_cloud_v2`. **V2 does not show a demonstrated improvement of the control loop.**
