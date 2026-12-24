@@ -11,6 +11,7 @@ is written here, with its commit. Numbers go in the results, not here.
 | V0-Release | V0 with `-DCMAKE_BUILD_TYPE=Release` | Fixed |
 | V1 | `configs/v1.repos` (`code-cleaning`, 2026-12-23) | Fixed |
 | V2 | `configs/v2.repos` (V1 plus `core-partitioning`, 2026-12-24) | Fixed, cloud only |
+| V2b | `configs/v2b.repos` (V1 plus the end of `core-partitioning`, 2026-12-24) | Fixed, cloud only |
 | V3, V4 | Real-time scheduling, everything together | Not defined yet |
 
 ## From V0 to V1
@@ -42,6 +43,18 @@ What can change the measurements. The complete list is `git diff` between the tw
 No control law, gain, rate or scheduling policy changes. Other programs of the computer can still use
 the four cores: keeping them out needs the configuration of the system, which is not touched.
 
+## From V1 to V2b
+
+V2b replaces the partition of V2, which `core-partitioning` no longer has.
+
+| Package | Change | Alone |
+|---|---|---|
+| `bluerov_description` | `cpu_affinity: 1`: the control thread always runs on core 1, and the others can use it too | `configs/v1_fixed.repos` |
+| `sura_diagnostics` | The 11 diagnostics, the watchdog, the aggregator and the 6 throttles are nodes of one process | `configs/v1_merged.repos` |
+
+Checked against V1 with simulated sensors: same nodes, topics, publishers, services, parameters and 52
+diagnostics, plus the container and its three services. If that process dies, all of them are lost.
+
 ## Limitations
 
 - A PC in the cloud is not a Raspberry Pi: another architecture, more memory, virtual cores shared
@@ -62,6 +75,12 @@ the four cores: keeping them out needs the configuration of the system, which is
 
 ## Log
 
+- 2026-12-24. Cloud campaign V2b against V1, with each change alone, with and without load:
+  5 repetitions of 40 s, 40 of 40 runs valid. Results in `reports/2026-12-24_cloud_v2b`. Without load,
+  one process for the diagnostics lowers the CPU of SURA by 22 % (p = 0.003), its memory by 36 %, its
+  threads by 42 % and its context switches by 37 %; with load the savings are similar. The control
+  loop does not change in a demonstrable way. **Fixing the control thread to a core gives no
+  measurable benefit**: the hint of the campaign of the wake-up was not repeated.
 - 2026-12-24. Why V2 wakes the control thread later: 25 of 25 runs valid, 25 s each, without load.
   Results in `reports/2026-12-24_cloud_wakeup`. With the partition, core 1 is busy 5 % of the time
   and sleeps between cycles; waking it is what costs. `V2-awake` keeps it busy with a program of the

@@ -1,8 +1,8 @@
 # Real-time execution study
 
 Results until now, all of them on a cloud computer and only indicative: `reports/2026-12-24_cloud`
-(V0 and V1), `reports/2026-12-24_cloud_partitions` (ways to split the cores) and
-`reports/2026-12-24_cloud_v2` (V1 and V2).
+(V0 and V1), `reports/2026-12-24_cloud_partitions` (ways to split the cores),
+`reports/2026-12-24_cloud_v2` (V1 and V2) and `reports/2026-12-24_cloud_v2b` (V1 and V2b).
 
 Measures how each version of SURA uses the computer, for the paper. The same scripts work on a
 Raspberry Pi 4 and on a PC. SURA itself is not modified to be measured.
@@ -12,7 +12,8 @@ Raspberry Pi 4 and on a PC. SURA itself is not modified to be measured.
 | V0 | Original SURA (`main`), built as its README says | `configs/v0.repos` |
 | V0-Release | The same code as V0, built with `-O3` | `configs/v0.repos` |
 | V1 | Refactored SURA (`code-cleaning`) | `configs/v1.repos` |
-| V2 | V1 with a partition of the processor cores (`core-partitioning`) | `configs/v2.repos` |
+| V2 | V1 with a partition of the processor cores (first commits of `core-partitioning`) | `configs/v2.repos` |
+| V2b | V1 with the control thread fixed to a core and the diagnostics in one process | `configs/v2b.repos` |
 
 V0-Release separates two effects: V1 builds in Release mode by default and V0 does not, so part of
 the change from V0 to V1 comes from the compiler and not from the new code.
