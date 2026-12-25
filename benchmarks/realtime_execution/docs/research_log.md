@@ -98,6 +98,13 @@ applied (150 of 150 in V1).
 
 ## Log
 
+- 2026-12-25. Split of the full system (Pi 4, Pi 5, Jetson) tried in the cloud with `full_system`: 147
+  valid runs. Chosen: two domains, unicast data, one process on the Pi 5 and one on the Jetson, FIFO 40
+  in the command chain. The priority on the switch port, chosen on 2026-12-24, is dropped: with unicast it
+  improves nothing. Results in `reports/2026-12-25_cloud_full_system`.
+- 2026-12-25. Found: the Alpha driver polls without pause and holds Task Priority at 63 Hz instead of 200;
+  the vehicle keeps the last velocity command if the link with the Pi 5 is cut. Nothing changed in the
+  repositories of the robot.
 - 2026-12-24. Memory of V2c for 30 minutes with load, one run, a sample every 10 s
   (`reports/2026-12-24_cloud_screening/memory_30min.txt`: sample, process, pid, anonymous memory in
   KiB). The 15 processes grow about 145 KiB per minute, with drops, and then stop, 1.1 to 2.3 MiB

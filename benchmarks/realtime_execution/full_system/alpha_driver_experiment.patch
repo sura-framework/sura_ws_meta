@@ -1,0 +1,173 @@
+diff --git a/alpha_driver/src/serial_client.cpp b/alpha_driver/src/serial_client.cpp
+index b15d2cc..b5ea252 100644
+--- a/alpha_driver/src/serial_client.cpp
++++ b/alpha_driver/src/serial_client.cpp
+@@ -24,7 +24,10 @@
+ #include <termios.h>
+ #include <unistd.h>
+ 
++#include <pthread.h>
++#include <algorithm>
+ #include <array>
++#include <cstdlib>
+ #include <cerrno>
+ #include <chrono>
+ #include <iostream>
+@@ -142,6 +145,7 @@ bool SerialClient::active() const { return (running_.load() && port_status_ == P
+ 
+ void SerialClient::poll() const
+ {
++  pthread_setname_np(pthread_self(), "alpha_rx");
+   std::array<unsigned char, 1> data;
+ 
+   // Start by waiting for the end of a packet
+@@ -158,11 +162,24 @@ void SerialClient::poll() const
+   std::vector<unsigned char> buffer;
+ 
+   // Now we can start processing data
++  const bool blocks = std::getenv("ALPHA_BLOCK_READ") != nullptr;
++  std::array<unsigned char, 256> chunk;
++  int available = 0, used = 0;
+   while (running_.load()) {
+     // Note that we have to read byte-by-byte. This is because the Reach protocol doesn't include
+     // a header which defines the size of the packet. Instead we have to read until there is a
+     // packet delimiter (0x00) and process that data.
+-    const int size = read(handle_, &data, 1);
++    int size;
++    if (blocks) {
++      if (used == available) {
++        used = 0;
++        available = std::max<int>(0, read(handle_, chunk.data(), chunk.size()));
++      }
++      size = used < available;
++      if (size) {data[0] = chunk[used++];}
++    } else {
++      size = read(handle_, &data, 1);
++    }
+ 
+     if (size < 0) {
+       RCLCPP_WARN(  // NOLINT
+diff --git a/alpha_hardware/include/alpha_hardware/hardware.hpp b/alpha_hardware/include/alpha_hardware/hardware.hpp
+index 84fd581..54d0c9b 100644
+--- a/alpha_hardware/include/alpha_hardware/hardware.hpp
++++ b/alpha_hardware/include/alpha_hardware/hardware.hpp
+@@ -21,6 +21,7 @@
+ #pragma once
+ 
+ #include <atomic>
++#include <condition_variable>
+ #include <mutex>
+ #include <string>
+ #include <thread>
+@@ -110,7 +111,15 @@ private:
+    *
+    * @param freq The frequency (Hz) that the interface should poll the current robot state at.
+    */
+-  void pollState(int freq) const;
++  void pollState(int freq);
++  void sendCommands(
++    const std::vector<ControlMode> & modes, const std::vector<double> & positions,
++    const std::vector<double> & velocities) const;
++  std::mutex bus_mutex_;
++  std::condition_variable bus_wake_;
++  std::vector<double> bus_positions_, bus_velocities_;
++  std::vector<ControlMode> bus_modes_;
++  bool bus_new_{false};
+ 
+   // Driver things
+   alpha::driver::Driver driver_;
+diff --git a/alpha_hardware/src/hardware.cpp b/alpha_hardware/src/hardware.cpp
+index 0d0ef76..17da16b 100644
+--- a/alpha_hardware/src/hardware.cpp
++++ b/alpha_hardware/src/hardware.cpp
+@@ -23,7 +23,10 @@
+ #include <algorithm>
+ #include <chrono>
+ #include <cmath>
++#include <cstdlib>
++#include <cstring>
+ #include <limits>
++#include <pthread.h>
+ 
+ #include "alpha_driver/device_id.hpp"
+ #include "alpha_driver/mode.hpp"
+@@ -275,6 +278,28 @@ hardware_interface::return_type AlphaHardware::read(const rclcpp::Time &, const
+ }
+ 
+ hardware_interface::return_type AlphaHardware::write(const rclcpp::Time &, const rclcpp::Duration &)
++{
++  static const std::string mode = std::getenv("ALPHA_MODE") ? std::getenv("ALPHA_MODE") : "today";
++  if (mode == "bus") {
++    // The loop only leaves the newest command. The thread of the bus sends it.
++    {
++      const std::unique_lock<std::mutex> lock(bus_mutex_, std::try_to_lock);
++      if (!lock.owns_lock()) {return hardware_interface::return_type::OK;}
++      bus_velocities_ = hw_commands_velocities_;
++      bus_positions_ = hw_commands_positions_;
++      bus_modes_ = control_modes_;
++      bus_new_ = true;
++    }
++    bus_wake_.notify_one();
++    return hardware_interface::return_type::OK;
++  }
++  sendCommands(control_modes_, hw_commands_positions_, hw_commands_velocities_);
++  return hardware_interface::return_type::OK;
++}
++
++void AlphaHardware::sendCommands(
++  const std::vector<ControlMode> & control_modes_, const std::vector<double> & hw_commands_positions_,
++  const std::vector<double> & hw_commands_velocities_) const
+ {
+   // Send the commands for each joint
+   for (std::size_t i = 0; i < control_modes_.size(); i++) {
+@@ -310,8 +335,6 @@ hardware_interface::return_type AlphaHardware::write(const rclcpp::Time &, const
+         break;
+     }
+   }
+-
+-  return hardware_interface::return_type::OK;
+ }
+ 
+ void AlphaHardware::updatePositionCb(const alpha::driver::Packet & packet)
+@@ -352,9 +375,25 @@ void AlphaHardware::updateVelocityCb(const alpha::driver::Packet & packet)
+   async_states_velocities_[static_cast<std::size_t>(packet.getDeviceId()) - 1] = velocity;
+ }
+ 
+-void AlphaHardware::pollState(const int freq) const
++void AlphaHardware::pollState(const int freq)
+ {
+-  while (running_.load()) {
++  pthread_setname_np(pthread_self(), "alpha_bus");
++  const std::string mode = std::getenv("ALPHA_MODE") ? std::getenv("ALPHA_MODE") : "today";
++  const int every = std::getenv("ALPHA_REQ_EVERY") ? std::atoi(std::getenv("ALPHA_REQ_EVERY")) : 1;
++  auto next = std::chrono::steady_clock::now();
++  std::vector<double> positions, velocities;
++  std::vector<ControlMode> modes;
++  for (int cycle = 0; running_.load(); ++cycle) {
++    if (mode == "bus") {
++      bool fresh;
++      {
++        std::unique_lock<std::mutex> lock(bus_mutex_);
++        fresh = bus_wake_.wait_for(lock, std::chrono::milliseconds(20), [this] {return bus_new_;});
++        if (fresh) {bus_new_ = false; positions = bus_positions_; velocities = bus_velocities_; modes = bus_modes_;}
++      }
++      if (fresh) {sendCommands(modes, positions, velocities);}
++      if (cycle % every) {continue;}
++    }
+     // There are a few important things to note here:
+     //   1. Yes, we could use the kAllJoints device ID, but for some reason, the response rate for
+     //      each joints becomes less reliable when we use kAllJoints. We get better response rates
+@@ -376,7 +415,12 @@ void AlphaHardware::pollState(const int freq) const
+     driver_.request(alpha::driver::PacketId::kPosition, alpha::driver::DeviceId::kBendShoulder);
+     driver_.request(alpha::driver::PacketId::kPosition, alpha::driver::DeviceId::kRotateBase);
+ 
+-    std::this_thread::sleep_for(std::chrono::seconds(1 / freq));
++    if (mode == "today") {
++      std::this_thread::sleep_for(std::chrono::seconds(1 / freq));
++    } else if (mode == "fix") {
++      next += std::chrono::microseconds(1000000 / freq);
++      std::this_thread::sleep_until(next);
++    }
+   }
+ }
+ 

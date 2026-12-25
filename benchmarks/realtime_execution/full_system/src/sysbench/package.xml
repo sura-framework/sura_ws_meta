@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<package format="3"><name>sysbench</name><version>0.1.0</version><description>Harness of the whole system of three computers</description><maintainer email="nobody@example.com">SURA</maintainer><license>Apache-2.0</license>
+<buildtool_depend>ament_cmake</buildtool_depend><depend>rclcpp</depend><depend>rclcpp_components</depend><depend>sensor_msgs</depend><depend>geometry_msgs</depend><depend>std_msgs</depend><depend>sura_msgs</depend><depend>task_priority_kinematic_control</depend><depend>alpha_driver</depend><depend>aruco_opencv_msgs</depend>
+<export><build_type>ament_cmake</build_type></export></package>
