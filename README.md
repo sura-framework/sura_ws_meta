@@ -13,7 +13,7 @@ SURA is intended for commercial surface and underwater robots, such as the
 [BlueBoat](https://bluerobotics.com/store/boat/blueboat/blueboat/), and also for
 custom underwater vehicles and custom surface vehicles developed for research,
 experimental validation, and field operations. The architecture is fully native
-in [ROS 2 Humble](https://docs.ros.org/en/humble/) and is organized as a set of
+in [ROS 2 Jazzy](https://docs.ros.org/en/jazzy/) and is organized as a set of
 independent packages that can be reused, replaced, or extended depending on the
 vehicle.
 
@@ -135,6 +135,21 @@ sura reconfigure
 sura doctor
 ```
 
+## ROS 2 Jazzy
+
+This branch runs on ROS 2 Jazzy (Ubuntu 24.04). Main differences with the Humble version:
+
+- The Docker image is built from [`docker/Dockerfile`](docker/Dockerfile) the first time that
+  `sura start` runs. It needs Internet and takes a while on a Raspberry Pi.
+- Every computer of the robot (Raspberry Pi, Jetson, ground station) has to use Jazzy. ROS 2 does
+  not support communication between Humble and Jazzy.
+- Delete `build/`, `install/` and `log/` when moving a workspace from Humble.
+- Outside the container, set `ROS_AUTOMATIC_DISCOVERY_RANGE=SYSTEM_DEFAULT` when using CycloneDDS.
+  Otherwise it only allows 33 processes per computer, SURA starts more, and the last ones stop
+  with "Failed to find a free participant index".
+- In the `<ros2_control>` block of a robot description, thrusters and lights are `<gpio>` and not
+  `<joint>`: Jazzy rejects joints that are fixed or do not exist in the URDF.
+
 ## Simulation 🧪
 
 Although SURA is designed to run onboard real robots, the same architecture can
@@ -152,6 +167,8 @@ simulation support for both the BlueBoat and the BlueROV2.
   the SURA workspace with `vcstool`.
 - [`workspace_code_cleaning.repos`](workspace_code_cleaning.repos): the same packages in their
   `code-cleaning` branch, with the robot descriptions.
+- [`workspace_jazzy.repos`](workspace_jazzy.repos): the same packages in their `jazzy` branch, made
+  from `code-cleaning`. It is the one to use in this branch.
 - [`workspace_testing.repos`](workspace_testing.repos): the `testing` branches, with the tests and
   the measurement tools.
 
@@ -161,7 +178,7 @@ From the workspace root:
 
 ```bash
 mkdir -p src
-vcs import src < workspace.repos
+vcs import src < workspace_jazzy.repos
 ```
 
 ## Build 🔧

@@ -2,7 +2,8 @@ name: sura
 
 services:
   main:
-    image: inesperez03/sura:humble
+    image: sura:jazzy
+    build: ./docker
 
     network_mode: host
     ipc: host
@@ -28,6 +29,8 @@ services:
       LANG: C.UTF-8
       LC_ALL: C.UTF-8
       TERM: xterm-256color
+      # With the default range, CycloneDDS only allows 33 processes per computer and SURA starts more.
+      ROS_AUTOMATIC_DISCOVERY_RANGE: SYSTEM_DEFAULT
       COLCON_DEFAULTS_FILE: /sura_ws_meta/colcon_defaults.yaml
       PROMPT_COMMAND: 'PS1="\[\e[1;34m\]$${SURA_ROBOT_NAME:-SURA}\[\e[0m\]:\[\e[1;36m\]\w\[\e[0m\] # "'
 

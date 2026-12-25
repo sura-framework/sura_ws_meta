@@ -226,7 +226,7 @@ open_shell() {
   compose exec main bash -lc '
     ulimit -c 0
 
-    source /opt/ros/humble/setup.bash
+    source /opt/ros/jazzy/setup.bash
 
     if [ -f /sura_ws_meta/install/setup.bash ]; then
       source /sura_ws_meta/install/setup.bash
@@ -255,7 +255,7 @@ open_shell() {
     rcfile="/tmp/sura-shell-rc.$$"
     {
       printf "%s\n" "ulimit -c 0"
-      printf "%s\n" "source /opt/ros/humble/setup.bash"
+      printf "%s\n" "source /opt/ros/jazzy/setup.bash"
       printf "%s\n" "[ -f /sura_ws_meta/install/setup.bash ] && source /sura_ws_meta/install/setup.bash"
       printf "%s\n" "set -a"
       printf "%s\n" "source /sura_ws_meta/.sura/sura.env"

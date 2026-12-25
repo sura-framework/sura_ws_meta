@@ -1,0 +1,91 @@
+# SURA for ROS 2 Jazzy, from the code-cleaning branches. Use workspace.repos for the stable version (Humble).
+repositories:
+  sura_controllers:
+    type: git
+    url: https://github.com/sura-framework/sura_controllers.git
+    version: jazzy
+
+  sura_bringup:
+    type: git
+    url: https://github.com/sura-framework/sura_bringup.git
+    version: jazzy
+
+  sura_cameras:
+    type: git
+    url: https://github.com/sura-framework/sura_cameras.git
+    version: jazzy
+
+  sura_diagnostics:
+    type: git
+    url: https://github.com/sura-framework/sura_diagnostics.git
+    version: jazzy
+
+  sura_hardware_interface:
+    type: git
+    url: https://github.com/sura-framework/sura_hardware_interface.git
+    version: jazzy
+
+  sura_imu:
+    type: git
+    url: https://github.com/sura-framework/sura_imu.git
+    version: jazzy
+
+  sura_localization:
+    type: git
+    url: https://github.com/sura-framework/sura_localization.git
+    version: jazzy
+
+  sura_msgs:
+    type: git
+    url: https://github.com/sura-framework/sura_msgs.git
+    version: jazzy
+
+  sura_navigator:
+    type: git
+    url: https://github.com/sura-framework/sura_navigator.git
+    version: jazzy
+
+  sura_sensors:
+    type: git
+    url: https://github.com/sura-framework/sura_sensors.git
+    version: jazzy
+
+  sura_teleop:
+    type: git
+    url: https://github.com/sura-framework/sura_teleop.git
+    version: jazzy
+
+  sura_actions:
+    type: git
+    url: https://github.com/sura-framework/sura_actions.git
+    version: jazzy
+
+  sura_safety:
+    type: git
+    url: https://github.com/sura-framework/sura_safety.git
+    version: jazzy
+
+  sura_bt:
+    type: git
+    url: https://github.com/sura-framework/sura_bt.git
+    version: jazzy
+
+  sura_aruco_localization:
+    type: git
+    url: https://github.com/sura-framework/sura_aruco_localization.git
+    version: jazzy
+
+  bluerov_description:
+    type: git
+    url: https://github.com/sura-framework/bluerov_description.git
+    version: jazzy
+
+  cirtesub_description:
+    type: git
+    url: https://github.com/sura-framework/cirtesub_description.git
+    version: jazzy
+
+  blueboat_description:
+    type: git
+    url: https://github.com/sura-framework/blueboat_description.git
+    version: jazzy

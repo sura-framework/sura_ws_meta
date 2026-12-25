@@ -13,7 +13,7 @@ echo " Workspace         : /sura_ws_meta"
 echo "============================================================"
 echo
 
-source /opt/ros/humble/setup.bash
+source /opt/ros/jazzy/setup.bash
 
 if [ -f /sura_ws_meta/install/setup.bash ]; then
   source /sura_ws_meta/install/setup.bash
