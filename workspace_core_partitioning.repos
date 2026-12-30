@@ -1,0 +1,106 @@
+# Copyright 2026 Universitat Jaume I - IRSLab / CIRTESU
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# SURA with fewer processes and a control loop that does not wait for the hardware, on top of
+# workspace_code_cleaning.repos. The packages without changes stay in code-cleaning.
+repositories:
+  sura_controllers:
+    type: git
+    url: https://github.com/sura-framework/sura_controllers.git
+    version: core-partitioning
+
+  sura_bringup:
+    type: git
+    url: https://github.com/sura-framework/sura_bringup.git
+    version: core-partitioning
+
+  sura_cameras:
+    type: git
+    url: https://github.com/sura-framework/sura_cameras.git
+    version: code-cleaning
+
+  sura_diagnostics:
+    type: git
+    url: https://github.com/sura-framework/sura_diagnostics.git
+    version: core-partitioning
+
+  sura_hardware_interface:
+    type: git
+    url: https://github.com/sura-framework/sura_hardware_interface.git
+    version: core-partitioning
+
+  sura_imu:
+    type: git
+    url: https://github.com/sura-framework/sura_imu.git
+    version: core-partitioning
+
+  sura_localization:
+    type: git
+    url: https://github.com/sura-framework/sura_localization.git
+    version: core-partitioning
+
+  sura_msgs:
+    type: git
+    url: https://github.com/sura-framework/sura_msgs.git
+    version: code-cleaning
+
+  sura_navigator:
+    type: git
+    url: https://github.com/sura-framework/sura_navigator.git
+    version: core-partitioning
+
+  sura_sensors:
+    type: git
+    url: https://github.com/sura-framework/sura_sensors.git
+    version: code-cleaning
+
+  sura_teleop:
+    type: git
+    url: https://github.com/sura-framework/sura_teleop.git
+    version: code-cleaning
+
+  sura_actions:
+    type: git
+    url: https://github.com/sura-framework/sura_actions.git
+    version: code-cleaning
+
+  sura_safety:
+    type: git
+    url: https://github.com/sura-framework/sura_safety.git
+    version: code-cleaning
+
+  sura_bt:
+    type: git
+    url: https://github.com/sura-framework/sura_bt.git
+    version: code-cleaning
+
+  sura_aruco_localization:
+    type: git
+    url: https://github.com/sura-framework/sura_aruco_localization.git
+    version: code-cleaning
+
+  bluerov_description:
+    type: git
+    url: https://github.com/sura-framework/bluerov_description.git
+    version: code-cleaning
+
+  cirtesub_description:
+    type: git
+    url: https://github.com/sura-framework/cirtesub_description.git
+    version: code-cleaning
+
+  blueboat_description:
+    type: git
+    url: https://github.com/sura-framework/blueboat_description.git
+    version: code-cleaning

@@ -152,6 +152,8 @@ simulation support for both the BlueBoat and the BlueROV2.
   the SURA workspace with `vcstool`.
 - [`workspace_code_cleaning.repos`](workspace_code_cleaning.repos): the same packages in their
   `code-cleaning` branch, with the robot descriptions.
+- [`workspace_core_partitioning.repos`](workspace_core_partitioning.repos): `code-cleaning` with fewer
+  processes and a control loop that does not wait for the hardware.
 - [`workspace_testing.repos`](workspace_testing.repos): the `testing` branches, with the tests and
   the measurement tools.
 
